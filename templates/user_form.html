@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf %}
+{% block title %}Edit Pengguna{% endblock %}
+{% block heading %}Edit Pengguna{% endblock %}
+{% block content %}
+<div class="card" style="max-width:620px">
+<form method="post">{{ csrf() }}
+ <label>Username</label><input value="{{ u.username }}" disabled>
+ <label>Nama lengkap</label><input name="full_name" required maxlength="80" value="{{ u.full_name }}">
+ <label>Role</label><select name="role" {{ 'disabled' if u.id == g.user.id }}>
+  <option {{ 'selected' if u.role == 'USER' }}>USER</option><option {{ 'selected' if u.role == 'ADMIN' }}>ADMIN</option></select>
+ {% if u.id == g.user.id %}<input type="hidden" name="role" value="{{ u.role }}"><p class="muted">Role akun sendiri tidak dapat diubah.</p>{% endif %}
+ <label>Password baru (kosongkan jika tidak diganti)</label><input name="password" type="password" minlength="8" autocomplete="new-password">
+ <label><input type="checkbox" name="unlock" value="1" style="width:auto;margin-right:.4rem">Buka kunci akun &amp; reset percobaan gagal</label>
+ <br><button class="btn">Simpan</button> <a class="btn light" href="{{ url_for('admin_users') }}">Batal</a>
+</form></div>
+{% endblock %}

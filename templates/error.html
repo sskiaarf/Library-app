@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}Kesalahan {{ code }}{% endblock %}
+{% block heading %}Kesalahan{% endblock %}
+{% block content %}
+<div class="card err"><div class="code">{{ code }}</div><p>{{ msg }}</p>
+ <a class="btn" href="{{ url_for('index') }}">Kembali</a></div>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf %}
+{% block title %}Profil{% endblock %}
+{% block heading %}Profil Saya{% endblock %}
+{% block content %}
+<div class="two">
+ <div class="card"><h2>Data Profil</h2>
+  <form method="post">{{ csrf() }}<input type="hidden" name="action" value="profile">
+   <label>Username</label><input value="{{ g.user.username }}" disabled>
+   <label>Role</label><input value="{{ g.user.role }}" disabled>
+   <label>Nama lengkap</label><input name="full_name" required maxlength="80" value="{{ g.user.full_name }}">
+   <p class="muted">Anggota sejak {{ g.user.created_at|fdate }}</p><button class="btn">Simpan Profil</button></form></div>
+ <div class="card"><h2>Ubah Password</h2>
+  <form method="post">{{ csrf() }}<input type="hidden" name="action" value="password">
+   <label>Password saat ini</label><input name="current" type="password" required autocomplete="current-password">
+   <label>Password baru (min. 8 karakter)</label><input name="new" type="password" required minlength="8" autocomplete="new-password">
+   <label>Konfirmasi password baru</label><input name="confirm" type="password" required minlength="8" autocomplete="new-password">
+   <button class="btn">Ubah Password</button></form></div>
+</div>
+<div class="card"><h2>Aktivitas Saya</h2><ul class="list">
+ {% for a in mine %}<li><strong>{{ a.activity_type }}</strong> — {{ a.description }}<br><small>{{ a.created_at }}</small></li>{% else %}<li class="muted">Belum ada aktivitas.</li>{% endfor %}</ul></div>
+{% endblock %}

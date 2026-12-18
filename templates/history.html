@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% from "_macros.html" import badge, pager, date_filters %}
+{% block title %}Riwayat {{ 'Peminjaman' if kind == 'borrow' else 'Pengembalian' }}{% endblock %}
+{% block heading %}Riwayat {{ 'Peminjaman' if kind == 'borrow' else 'Pengembalian' }}{% endblock %}
+{% block content %}
+<div class="card"><form class="filters" method="get">
+ <div style="flex:2"><label>Cari judul</label><input name="q" value="{{ request.args.get('q','') }}"></div>
+ {% if kind == 'borrow' %}<div><label>Status</label><select name="status"><option value="">Semua</option>{% for s in ['MENUNGGU','DIPINJAM','DIKEMBALIKAN','DITOLAK'] %}<option {{ 'selected' if request.args.get('status') == s }}>{{ s }}</option>{% endfor %}</select></div>{% endif %}
+ {{ date_filters() }}<button class="btn">Filter</button><a class="btn light" href="{{ request.path }}">Reset</a></form>
+<div class="table-wrap"><table>
+{% if kind == 'borrow' %}
+ <tr><th>Buku</th><th>ID buku</th><th>Pengajuan</th><th>Persetujuan</th><th>Dipinjam</th><th>Batas kembali</th><th>Status</th><th>Disetujui oleh</th></tr>
+ {% for r in rows %}<tr><td>{{ r.title }}</td><td>{{ r.book_id }}</td><td>{{ r.request_date }}</td><td>{{ r.approval_date or '-' }}</td><td>{{ r.borrow_date or '-' }}</td><td>{{ r.due_date or '-' }}</td><td>{{ badge(r.status, r.late) }}</td><td>{{ r.approver or '-' }}</td></tr>
+ {% else %}<tr><td colspan="8" class="muted">Belum ada riwayat.</td></tr>{% endfor %}
+{% else %}
+ <tr><th>Buku</th><th>Tanggal pinjam</th><th>Batas kembali</th><th>Tanggal kembali</th><th>Status</th><th>Dikonfirmasi oleh</th></tr>
+ {% for r in rows %}<tr><td>{{ r.title }}</td><td>{{ r.borrow_date|fdate }}</td><td>{{ r.due_date }}</td><td>{{ r.return_date }}</td>
+  <td>{% if r.late %}<span class="badge warn">Dikembalikan terlambat</span>{% else %}<span class="badge ok">Tepat waktu</span>{% endif %}</td><td>{{ r.confirmer or '-' }}</td></tr>
+ {% else %}<tr><td colspan="6" class="muted">Belum ada riwayat pengembalian.</td></tr>{% endfor %}
+{% endif %}
+</table></div>{{ pager(pg) }}</div>
+{% endblock %}

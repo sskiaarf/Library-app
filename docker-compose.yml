@@ -1,0 +1,19 @@
+services:
+  web:
+    build: .
+    image: library-app
+    container_name: library-app
+    ports:
+      - "5000:5000"
+    env_file:
+      - .env                      # secret dibaca saat runtime, tidak masuk image
+    volumes:
+      - library_data:/app/instance   # database & cover tetap ada saat container direstart
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
+volumes:
+  library_data:

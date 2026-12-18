@@ -1,0 +1,28 @@
+
+{% extends "base.html" %}
+{% from "_macros.html" import badge %}
+{% block title %}Dashboard Admin{% endblock %}
+{% block heading %}Dashboard Admin{% endblock %}
+{% block content %}
+<div class="grid">
+ <div class="stat"><b>{{ s.books }}</b><span>Total buku</span></div>
+ <div class="stat"><b>{{ s.users }}</b><span>Total pengguna</span></div>
+ <div class="stat"><b>{{ s.borrowed_total }}</b><span>Total peminjaman</span></div>
+ <div class="stat"><b>{{ s.returned_total }}</b><span>Total pengembalian</span></div>
+ <div class="stat"><b>{{ s.available }}</b><span>Buku tersedia (eksemplar)</span></div>
+ <div class="stat"><b>{{ s.on_loan }}</b><span>Sedang dipinjam</span></div>
+ <div class="stat"><b>{{ s.pending }}</b><span>Menunggu persetujuan</span></div>
+ <div class="stat"><b>{{ s.late }}</b><span>Peminjaman terlambat</span></div>
+</div>
+
+<div class="two">
+ <div class="card"><h2>Aktivitas Terbaru</h2>
+  <ul class="list">{% for a in activities %}<li><strong>{{ a.activity_type }}</strong> — {{ a.description }}<br><small>{{ a.username }} ({{ a.role }}) · {{ a.created_at }}</small></li>
+  {% else %}<li class="muted">Belum ada aktivitas.</li>{% endfor %}</ul>
+  <p><a href="{{ url_for('admin_activity') }}">Lihat semua →</a></p></div>
+ <div class="card"><h2>Riwayat Login Terbaru</h2>
+  <ul class="list">{% for l in logins %}<li><strong>{{ l.username }}</strong> <span class="badge">{{ l.role }}</span> {{ badge(l.status) }}<br><small>{{ l.login_time }} · IP {{ l.ip_address }}</small></li>
+  {% else %}<li class="muted">Belum ada login.</li>{% endfor %}</ul>
+  <p><a href="{{ url_for('admin_audit') }}">Buka Audit Log →</a></p></div>
+</div>
+{% endblock %}

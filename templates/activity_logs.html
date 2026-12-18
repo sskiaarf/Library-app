@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% from "_macros.html" import pager, date_filters %}
+{% block title %}Riwayat Aktivitas{% endblock %}
+{% block heading %}Riwayat Aktivitas{% endblock %}
+{% block content %}
+<div class="card">
+ <form class="filters" method="get">
+  <div style="flex:2"><label>Cari pelaku / deskripsi</label><input name="q" value="{{ request.args.get('q','') }}"></div>
+  <div><label>Role</label><select name="role"><option value="">Semua</option>{% for r in ['ADMIN','USER'] %}<option {{ 'selected' if request.args.get('role') == r }}>{{ r }}</option>{% endfor %}</select></div>
+  <div><label>Jenis</label><select name="activity"><option value="">Semua</option>{% for t in types %}<option {{ 'selected' if request.args.get('activity') == t }}>{{ t }}</option>{% endfor %}</select></div>
+  {{ date_filters() }}<button class="btn">Filter</button><a class="btn light" href="{{ url_for('admin_activity') }}">Reset</a>
+ </form>
+ <div class="table-wrap"><table>
+  <tr><th>ID</th><th>Pelaku</th><th>Role</th><th>Jenis</th><th>Deskripsi</th><th>Data yang berubah</th><th>Tanggal</th><th>Jam</th></tr>
+  {% for r in rows %}<tr><td>{{ r.id }}</td><td>{{ r.username }}</td><td>{{ r.role }}</td><td><span class="badge">{{ r.activity_type }}</span></td>
+   <td>{{ r.description }}</td><td><small>{{ r.changes or '-' }}</small></td><td>{{ r.created_at|fdate }}</td><td>{{ r.created_at|ftime }}</td></tr>
+  {% else %}<tr><td colspan="8" class="muted">Belum ada aktivitas.</td></tr>{% endfor %}
+ </table></div>{{ pager(pg) }}
+</div>
+{% endblock %}

@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% from "_macros.html" import badge, cover %}
+{% block title %}Dashboard{% endblock %}
+{% block heading %}Dashboard{% endblock %}
+{% block content %}
+<div class="card"><h2>Halo, {{ g.user.full_name or g.user.username }} 👋</h2><p class="muted">Selamat datang di Sistem Informasi Perpustakaan.</p></div>
+<div class="grid">
+ <div class="stat"><b>{{ borrowed }}</b><span>Sedang dipinjam</span></div>
+ <div class="stat"><b>{{ returned }}</b><span>Sudah dikembalikan</span></div>
+ <div class="stat"><b>{{ pending }}</b><span>Menunggu persetujuan</span></div>
+</div>
+<div class="card"><h2>Status Peminjaman Terbaru</h2><div class="table-wrap"><table>
+ <tr><th>Buku</th><th>Pengajuan</th><th>Batas kembali</th><th>Status</th></tr>
+ {% for r in mine %}<tr><td>{{ r.title }}</td><td>{{ r.request_date|fdate }}</td><td>{{ r.due_date or '-' }}</td><td>{{ badge(r.status, r.late) }}</td></tr>
+ {% else %}<tr><td colspan="4" class="muted">Belum ada peminjaman. <a href="{{ url_for('user_catalog') }}">Lihat katalog</a>.</td></tr>{% endfor %}</table></div></div>
+<h2>Buku Terbaru</h2>
+<div class="books" style="margin-bottom:1.4rem">{% for b in newest %}<a class="book" href="{{ url_for('user_catalog_detail', bid=b.id) }}">{{ cover(b) }}<div class="info"><strong>{{ b.title }}</strong><small>{{ b.author }}</small></div></a>{% endfor %}</div>
+<h2>Rekomendasi Buku</h2>
+<div class="books">{% for b in recommended %}<a class="book" href="{{ url_for('user_catalog_detail', bid=b.id) }}">{{ cover(b) }}<div class="info"><strong>{{ b.title }}</strong><small>{{ b.author }} · stok {{ b.stock }}</small></div></a>{% endfor %}</div>
+{% endblock %}

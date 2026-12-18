@@ -1,0 +1,93 @@
+```html
+{% extends "base.html" %}
+{% block title %}Laporan{% endblock %}
+{% block heading %}Laporan Perpustakaan{% endblock %}
+{% block content %}
+
+<p><a class="btn ok" href="{{ url_for('admin_reports_export') }}">Export CSV</a></p>
+
+<div class="grid">
+ <div class="stat"><b>{{ s.books }}</b><span>Total buku</span></div>
+ <div class="stat"><b>{{ s.borrowed_total }}</b><span>Total peminjaman</span></div>
+ <div class="stat"><b>{{ s.returned_total }}</b><span>Total pengembalian</span></div>
+ <div class="stat"><b>{{ s.late }}</b><span>Peminjaman terlambat</span></div>
+</div>
+
+<div class="card">
+ <h2>Rekap Peminjaman &amp; Pengembalian per Bulan</h2>
+ <div class="table-wrap">
+  <table>
+   <tr>
+    <th>Bulan</th>
+    {% for c in monthly %}
+    <th>{{ c.label }}</th>
+    {% endfor %}
+   </tr>
+   <tr>
+    <td>Peminjaman</td>
+    {% for c in monthly %}
+    <td>{{ c.borrow }}</td>
+    {% endfor %}
+   </tr>
+   <tr>
+    <td>Pengembalian</td>
+    {% for c in monthly %}
+    <td>{{ c.ret }}</td>
+    {% endfor %}
+   </tr>
+  </table>
+ </div>
+</div>
+
+<div class="two">
+ <div class="card">
+  <h2>Buku Paling Sering Dipinjam</h2>
+  <ol class="list">
+   {% for b in top_books %}
+   <li>{{ b.title }} — <strong>{{ b.total }}×</strong></li>
+   {% else %}
+   <li class="muted">Belum ada data.</li>
+   {% endfor %}
+  </ol>
+ </div>
+
+ <div class="card">
+  <h2>Pengguna Paling Aktif</h2>
+  <ol class="list">
+   {% for u in top_users %}
+   <li>{{ u.full_name }} (@{{ u.username }}) — <strong>{{ u.total }}×</strong></li>
+   {% else %}
+   <li class="muted">Belum ada data.</li>
+   {% endfor %}
+  </ol>
+ </div>
+</div>
+
+<div class="card">
+ <h2>Daftar Peminjaman Terlambat</h2>
+ <div class="table-wrap">
+  <table>
+   <tr>
+    <th>Peminjam</th>
+    <th>Buku</th>
+    <th>Tanggal pinjam</th>
+    <th>Batas kembali</th>
+   </tr>
+   {% for r in late %}
+   <tr>
+    <td>{{ r.full_name }} (@{{ r.username }})</td>
+    <td>{{ r.title }}</td>
+    <td>{{ r.borrow_date|fdate }}</td>
+    <td><span class="badge bad">{{ r.due_date }}</span></td>
+   </tr>
+   {% else %}
+   <tr>
+    <td colspan="4" class="muted">Tidak ada peminjaman terlambat.</td>
+   </tr>
+   {% endfor %}
+  </table>
+ </div>
+</div>
+
+{% endblock %}
+```

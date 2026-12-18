@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% from "_macros.html" import badge %}
+{% block title %}Peminjaman Buku{% endblock %}
+{% block heading %}Peminjaman Buku{% endblock %}
+{% block content %}
+<div class="card"><p class="muted">Pengajuan menunggu persetujuan admin. Buku yang sedang dipinjam harus dikembalikan ke petugas sebelum batas kembali; pengembalian dikonfirmasi oleh admin.</p>
+<div class="table-wrap"><table>
+ <tr><th>Buku</th><th>Tanggal pengajuan</th><th>Tanggal pinjam</th><th>Batas kembali</th><th>Status</th></tr>
+ {% for r in rows %}<tr><td>{{ r.title }}</td><td>{{ r.request_date }}</td><td>{{ r.borrow_date or '-' }}</td><td>{{ r.due_date or '-' }}</td><td>{{ badge(r.status, r.late) }}</td></tr>
+ {% else %}<tr><td colspan="5" class="muted">Tidak ada pengajuan atau peminjaman aktif. <a href="{{ url_for('user_catalog') }}">Cari buku</a>.</td></tr>{% endfor %}
+</table></div></div>
+{% endblock %}

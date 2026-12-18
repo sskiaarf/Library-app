@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Login{% endblock %}
+{% block content %}
+<div style="display:grid;place-items:center;min-height:90vh">
+<div class="login-card">
+ <div class="logo">📖</div>
+ <h1>Sistem Informasi Perpustakaan</h1>
+ <p class="muted" style="text-align:center;margin-bottom:1.2rem">Silakan masuk untuk melanjutkan</p>
+ {% if lock_seconds %}
+ <div class="alert bad" id="lock" data-seconds="{{ lock_seconds }}">
+  <div class="msg"><strong>AKUN ANDA TERBLOKIR SEMENTARA.</strong> Silakan coba kembali dalam 5 menit.</div>
+  <div class="countdown">Sisa waktu: <span id="cd">--:--</span></div>
+ </div>
+ {% endif %}
+ <form method="post" autocomplete="off">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label for="username">Username</label>
+  <input id="username" name="username" required maxlength="50" autofocus autocomplete="username">
+  <label for="password">Password</label>
+  <div class="pw"><input id="password" name="password" type="password" required autocomplete="current-password">
+   <button type="button" class="ghost" data-toggle-pw="password">Tampilkan</button></div>
+  <button class="btn" id="login-btn" style="width:100%">Login</button>
+ </form>
+</div></div>
+{% endblock %}

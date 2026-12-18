@@ -1,0 +1,28 @@
+{% macro badge(status, late=false) %}
+{% set cls = {'MENUNGGU':'warn','DIPINJAM':'info','DIKEMBALIKAN':'ok','DITOLAK':'bad','Aktif':'info','Selesai':'ok','Gagal':'bad','Ditolak':'bad','Terkunci':'bad','Session Expired':'warn'}.get(status,'') %}
+{% set label = {'MENUNGGU':'Menunggu','DIPINJAM':'Dipinjam','DIKEMBALIKAN':'Dikembalikan','DITOLAK':'Ditolak'}.get(status,status) %}
+<span class="badge {{ cls }}">{{ label }}</span>{% if late %} <span class="badge bad">Terlambat</span>{% endif %}
+{% endmacro %}
+
+{% macro pager(pg) %}
+{% if pg.pages > 1 %}
+<div class="pager">
+ {% set args = request.args.to_dict() %}
+ {% if pg.page > 1 %}{% set _ = args.update({'page': pg.page - 1}) %}<a href="{{ url_for(request.endpoint, **args) }}">«</a>{% endif %}
+ {% for p in range([1, pg.page - 3]|max, [pg.pages, pg.page + 3]|min + 1) %}
+  {% set _ = args.update({'page': p}) %}<a class="{{ 'on' if p == pg.page }}" href="{{ url_for(request.endpoint, **args) }}">{{ p }}</a>
+ {% endfor %}
+ {% if pg.page < pg.pages %}{% set _ = args.update({'page': pg.page + 1}) %}<a href="{{ url_for(request.endpoint, **args) }}">»</a>{% endif %}
+</div>
+{% endif %}
+<p class="muted">Total {{ pg.total }} data · halaman {{ pg.page }} dari {{ pg.pages }}</p>
+{% endmacro %}
+
+{% macro csrf() %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% endmacro %}
+
+{% macro cover(b) %}<div class="cover">{% if b.cover %}<img src="{{ url_for('cover', name=b.cover) }}" alt="Cover {{ b.title }}">{% else %}▤{% endif %}</div>{% endmacro %}
+
+{% macro date_filters() %}
+<div><label>Dari tanggal</label><input type="date" name="date_from" value="{{ request.args.get('date_from','') }}"></div>
+<div><label>Sampai tanggal</label><input type="date" name="date_to" value="{{ request.args.get('date_to','') }}"></div>
+{% endmacro %}

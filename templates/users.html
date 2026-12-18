@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf %}
+{% block title %}Data Pengguna{% endblock %}
+{% block heading %}Data Pengguna{% endblock %}
+{% block content %}
+<div class="card"><div class="table-wrap"><table>
+ <tr><th>ID</th><th>Username</th><th>Nama</th><th>Role</th><th>Status</th><th>Dibuat</th><th>Aksi</th></tr>
+ {% for u in users %}<tr><td>{{ u.id }}</td><td>{{ u.username }}</td><td>{{ u.full_name }}</td><td><span class="badge">{{ u.role }}</span></td>
+  <td>{% if u.locked_until and u.locked_until > now %}<span class="badge bad">Terkunci s/d {{ u.locked_until|ftime }}</span>{% else %}<span class="badge ok">Aktif</span>{% endif %}
+   {% if u.failed_attempts %}<small>gagal: {{ u.failed_attempts }}</small>{% endif %}</td>
+  <td>{{ u.created_at|fdate }}</td><td><a class="btn light sm" href="{{ url_for('admin_user_edit', uid=u.id) }}">Edit</a></td></tr>{% endfor %}
+</table></div></div>
+<div class="card" style="max-width:820px"><h2>Tambah Pengguna</h2>
+<form method="post">{{ csrf() }}
+ <div class="row"><div><label>Username *</label><input name="username" required maxlength="30"></div>
+  <div><label>Nama lengkap *</label><input name="full_name" required maxlength="80"></div></div>
+ <div class="row"><div><label>Role *</label><select name="role"><option>USER</option><option>ADMIN</option></select></div>
+  <div><label>Password * (min. 8 karakter)</label><input name="password" type="password" required minlength="8" autocomplete="new-password"></div></div>
+ <button class="btn">Tambah Pengguna</button></form></div>
+{% endblock %}

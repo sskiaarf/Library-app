@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf, cover, badge %}
+{% block title %}{{ b.title }}{% endblock %}
+{% block heading %}Detail Buku{% endblock %}
+{% block content %}
+<div class="card detail">{{ cover(b) }}
+ <div><h2 style="font-size:1.5rem">{{ b.title }}</h2>
+  <p>oleh <strong>{{ b.author }}</strong></p>
+  <p><span class="badge">{{ b.category }}</span> <span class="badge {{ 'ok' if b.stock > 0 else 'bad' }}">{{ 'Stok ' ~ b.stock if b.stock > 0 else 'Stok habis' }}</span></p>
+  <table style="max-width:420px"><tr><td>Penerbit</td><td>{{ b.publisher or '-' }}</td></tr><tr><td>Tahun terbit</td><td>{{ b.publication_year }}</td></tr><tr><td>ISBN</td><td>{{ b.isbn or '-' }}</td></tr></table>
+  <p>{{ b.description or 'Belum ada deskripsi.' }}</p>
+  {% if existing %}<p>{{ badge(existing.status) }} Anda sudah mengajukan / meminjam buku ini.</p>
+  {% elif b.stock > 0 %}<form method="post" action="{{ url_for('user_borrow', bid=b.id) }}">{{ csrf() }}<button class="btn">Ajukan Peminjaman</button></form>
+  {% else %}<button class="btn" disabled>Stok habis</button>{% endif %}
+  <p><a href="{{ url_for('user_catalog') }}">← Kembali ke katalog</a></p></div></div>
+{% endblock %}

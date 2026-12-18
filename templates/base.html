@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Perpustakaan{% endblock %} · Sistem Informasi Perpustakaan</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+</head>
+<body class="{{ 'app' if g.user else 'guest' }}">
+{% if g.user %}
+{% set ep = request.endpoint or '' %}
+{% if g.user.role == 'ADMIN' %}
+ {% set nav = [('admin_dashboard','⌂','Dashboard','admin_dashboard'),('admin_book','▤','Data Buku','admin_books'),('admin_user','☺','Data Pengguna','admin_users'),('admin_borrowings','⇄','Data Peminjaman','admin_borrowings'),('admin_return','↩','Pengembalian','admin_returns'),('admin_audit','⛨','Audit Log','admin_audit'),('admin_activity','✎','Riwayat Aktivitas','admin_activity'),('admin_report','▥','Laporan','admin_reports')] %}
+{% else %}
+ {% set nav = [('user_dashboard','⌂','Dashboard','user_dashboard'),('user_catalog','▤','Katalog Buku','user_catalog'),('user_borrowings','⇄','Peminjaman Buku','user_borrowings'),('user_history_borrow','◷','Riwayat Peminjaman','user_history_borrow'),('user_history_return','↩','Riwayat Pengembalian','user_history_return'),('user_profile','☺','Profil','user_profile')] %}
+{% endif %}
+<aside class="sidebar" id="sidebar">
+ <div class="brand">📖 Perpustakaan<small>Sistem Informasi Peminjaman Buku</small></div>
+ <nav class="nav">
+  {% for key, icon, label, target in nav %}
+   <a href="{{ url_for(target) }}" class="{{ 'on' if ep.startswith(key) }}"><span class="ic">{{ icon }}</span>{{ label }}</a>
+  {% endfor %}
+  <form method="post" action="{{ url_for('logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+   <button type="submit"><span class="ic">⎋</span>Logout</button></form>
+ </nav>
+ <div class="me"><strong>{{ g.user.full_name or g.user.username }}</strong><br><span class="badge">{{ g.user.role }}</span> <small>@{{ g.user.username }}</small></div>
+</aside>
+{% endif %}
+<div class="{{ 'main' if g.user else 'guest-wrap' }}">
+ {% if g.user %}<header class="topbar"><button id="menu-btn" type="button" aria-label="Menu">☰</button><h1>{% block heading %}{% endblock %}</h1><small>{{ g.user.username }}</small></header>{% endif %}
+ <main class="content" style="{{ '' if g.user else 'width:100%;max-width:none;padding:0' }}">
+  {% for cat, msg in get_flashed_messages(with_categories=true) %}<div class="alert {{ cat }}">{{ msg }}</div>{% endfor %}
+  {% block content %}{% endblock %}
+ </main>
+</div>
+</body>
+</html>

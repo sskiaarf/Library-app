@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}403 Forbidden{% endblock %}
+{% block heading %}Akses Ditolak{% endblock %}
+{% block content %}
+<div class="card err">
+ <div class="code">403</div>
+ <h2>ACCESS FORBIDDEN</h2>
+ <p>Maaf, Anda tidak memiliki izin untuk mengakses halaman ini.</p>
+ {% if g.user %}<a class="btn" href="{{ url_for('admin_dashboard' if g.user.role == 'ADMIN' else 'user_dashboard') }}">Kembali ke Dashboard</a>
+ {% else %}<a class="btn" href="{{ url_for('login') }}">Ke Halaman Login</a>{% endif %}
+</div>
+{% endblock %}

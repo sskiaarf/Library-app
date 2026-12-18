@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% from "_macros.html" import badge, pager, csrf, date_filters %}
+{% block title %}Pengembalian{% endblock %}
+{% block heading %}Pengembalian Buku{% endblock %}
+{% block content %}
+<div class="card"><h2>Menunggu Konfirmasi Pengembalian ({{ active|length }})</h2>
+ <div class="table-wrap"><table>
+  <tr><th>ID</th><th>Peminjam</th><th>Buku</th><th>Tanggal pinjam</th><th>Batas kembali</th><th>Status</th><th>Aksi</th></tr>
+  {% for r in active %}<tr><td>{{ r.id }}</td><td>{{ r.full_name }} <small>@{{ r.username }}</small></td><td>{{ r.title }}</td>
+   <td>{{ r.borrow_date|fdate }}</td><td>{{ r.due_date }}</td><td>{{ badge(r.status, r.late) }}</td>
+   <td><form method="post" action="{{ url_for('admin_return_confirm', bid=r.id) }}" data-confirm="Konfirmasi pengembalian '{{ r.title }}'?">{{ csrf() }}<button class="btn ok sm">Konfirmasi Pengembalian</button></form></td></tr>
+  {% else %}<tr><td colspan="7" class="muted">Tidak ada buku yang sedang dipinjam.</td></tr>{% endfor %}
+ </table></div></div>
+<div class="card"><h2>Riwayat Pengembalian</h2>
+ <form class="filters" method="get">
+  <div style="flex:2"><label>Cari peminjam / judul</label><input name="q" value="{{ request.args.get('q','') }}"></div>
+  {{ date_filters() }}<button class="btn">Filter</button><a class="btn light" href="{{ url_for('admin_returns') }}">Reset</a></form>
+ <div class="table-wrap"><table>
+  <tr><th>Peminjam</th><th>Buku</th><th>Tanggal pinjam</th><th>Batas kembali</th><th>Tanggal kembali</th><th>Status</th><th>Dikonfirmasi oleh</th></tr>
+  {% for r in rows %}<tr><td>{{ r.full_name }} <small>@{{ r.username }}</small></td><td>{{ r.title }}</td><td>{{ r.borrow_date|fdate }}</td><td>{{ r.due_date }}</td>
+   <td>{{ r.return_date }}</td><td>{% if r.late %}<span class="badge warn">Dikembalikan terlambat</span>{% else %}<span class="badge ok">Tepat waktu</span>{% endif %}</td><td>{{ r.confirmer or '-' }}</td></tr>
+  {% else %}<tr><td colspan="7" class="muted">Belum ada pengembalian.</td></tr>{% endfor %}
+ </table></div>{{ pager(pg) }}</div>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% from "_macros.html" import pager, cover %}
+{% block title %}Katalog Buku{% endblock %}
+{% block heading %}Katalog Buku{% endblock %}
+{% block content %}
+<div class="card"><form class="filters" method="get">
+ <div style="flex:2"><label>Cari judul / penulis / penerbit</label><input name="q" value="{{ request.args.get('q','') }}"></div>
+ <div><label>Kategori</label><select name="category"><option value="">Semua</option>{% for c in categories %}<option {{ 'selected' if request.args.get('category') == c.name }}>{{ c.name }}</option>{% endfor %}</select></div>
+ <button class="btn">Cari</button><a class="btn light" href="{{ url_for('user_catalog') }}">Reset</a></form></div>
+<div class="books">{% for b in books %}<div class="book">{{ cover(b) }}<div class="info">
+ <strong>{{ b.title }}</strong><small>{{ b.author }} · {{ b.publication_year }}</small><span class="badge {{ 'ok' if b.stock > 0 else 'bad' }}">{{ 'Stok ' ~ b.stock if b.stock > 0 else 'Stok habis' }}</span>
+ <a class="btn sm" href="{{ url_for('user_catalog_detail', bid=b.id) }}">Detail</a></div></div>
+{% else %}<p class="muted">Tidak ada buku yang cocok.</p>{% endfor %}</div>
+{{ pager(pg) }}
+{% endblock %}

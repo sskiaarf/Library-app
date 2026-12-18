@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf, cover %}
+{% block title %}{{ 'Tambah' if mode == 'add' else 'Edit' }} Buku{% endblock %}
+{% block heading %}{{ 'Tambah' if mode == 'add' else 'Edit' }} Buku{% endblock %}
+{% block content %}
+<div class="card" style="max-width:820px">
+<form method="post" enctype="multipart/form-data">{{ csrf() }}
+ <div class="row"><div style="flex:2"><label>Judul *</label><input name="title" required maxlength="200" value="{{ book.title or '' }}"></div>
+  <div><label>Penulis *</label><input name="author" required maxlength="120" value="{{ book.author or '' }}"></div></div>
+ <div class="row"><div><label>Penerbit</label><input name="publisher" maxlength="120" value="{{ book.publisher or '' }}"></div>
+  <div><label>Tahun terbit *</label><input name="publication_year" type="number" required min="1000" value="{{ book.publication_year or '' }}"></div>
+  <div><label>Stok *</label><input name="stock" type="number" required min="0" max="10000" value="{{ book.stock if book.stock is not none else 1 }}"></div></div>
+ <div class="row"><div><label>Kategori *</label><select name="category" required>
+   {% for c in categories %}<option {{ 'selected' if book.category == c.name }}>{{ c.name }}</option>{% endfor %}</select></div>
+  <div><label>ISBN (10/13 digit)</label><input name="isbn" value="{{ book.isbn or '' }}"></div></div>
+ <label>Deskripsi</label><textarea name="description" rows="4" maxlength="2000">{{ book.description or '' }}</textarea>
+ <label>Cover buku (PNG/JPG/GIF/WEBP, maks. 2 MB){% if mode == 'edit' and old.cover %} — kosongkan jika tidak diganti{% endif %}</label>
+ <input type="file" name="cover" accept="image/png,image/jpeg,image/gif,image/webp">
+ <button class="btn">Simpan</button> <a class="btn light" href="{{ url_for('admin_books') }}">Batal</a>
+</form></div>
+{% endblock %}
